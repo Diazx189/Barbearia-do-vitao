@@ -1,0 +1,760 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Barbearia do Vitão</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Big+Shoulders+Display:wght@700;800;900&family=Yellowtail&display=swap">
+<style>
+/* Layout: three views routed by hash (início, horários, serviços). Home leads with the shop's facts, then photos, Google reviews with QR, and location. Scroll effects: copper pole progress bar, scissors that cut a line, and razor, comb and scissors in the side margins. Palette from the logo: graphite, silver, copper. */
+:root {
+  --bg: #08090a;
+  --panel: #1e2024;
+  --surface: #2c2f35;
+  --fg: #f4f5f7;
+  --muted: #b6bbc5;
+  --silver: #d3d7de;
+  --copper: #d98b49;
+  --line: #454952;
+  --map-land: #24272c;
+  --map-block: #2e3138;
+  --map-road: #3d414a;
+  --on-copper: #121316;
+  --ok: #4cc27a;
+  --bad: #e5736b;
+  --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-script: "Yellowtail", "Brush Script MT", cursive;
+  --font-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #dadde2; --panel: #eceef1; --surface: #ffffff; --fg: #0e0f12; --muted: #474d58; --silver: #5a606b;
+    --copper: #9a5420; --line: #b4b9c2; --map-land: #dfe3e8; --map-block: #eef0f3; --map-road: #ffffff; --on-copper: #ffffff; --ok: #17803d; --bad: #b3362e;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #dadde2; --panel: #eceef1; --surface: #ffffff; --fg: #0e0f12; --muted: #474d58; --silver: #5a606b;
+  --copper: #9a5420; --line: #b4b9c2; --map-land: #dfe3e8; --map-block: #eef0f3; --map-road: #ffffff; --on-copper: #ffffff; --ok: #17803d; --bad: #b3362e;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: auto; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 40; background: var(--bg); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--copper); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1080px; margin: 0 auto; position: relative; z-index: 2; }
+
+/* sticky header */
+.hdr { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px))); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
+.top { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+.top .logo img { height: 50px; width: auto; display: block; }
+.nav { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.nav a.link { text-decoration: none; font-weight: 500; color: var(--muted); padding: 8px 12px; border-radius: 4px; white-space: nowrap; }
+.nav a.link:hover { color: var(--fg); }
+.nav a.link[aria-current="page"] { color: var(--fg); box-shadow: inset 0 -3px 0 var(--copper); border-radius: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: var(--font-body); font-weight: 600; font-size: 1rem;
+  padding: 13px 22px; border-radius: 4px; text-decoration: none;
+  border: 2px solid var(--copper); background: var(--copper); color: var(--on-copper);
+  cursor: pointer; transition: transform .15s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--silver); }
+.btn.small { padding: 9px 16px; font-size: .95rem; }
+
+/* hamburger that turns into scissors */
+.burger { display: none; width: 46px; height: 46px; padding: 0; border: 2px solid var(--silver); border-radius: 10px; background: transparent; color: var(--fg); cursor: pointer; place-items: center; flex: none; }
+.burger:hover { border-color: var(--copper); color: var(--copper); }
+.burger svg { width: 30px; height: 30px; display: block; overflow: visible; }
+.burger line, .burger circle { stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+.burger .pv { fill: currentColor; stroke: none; }
+.burger .bl { transform-box: view-box; transform-origin: 12px 12px; transition: transform .38s cubic-bezier(.4,.1,.2,1); }
+.burger .mid { transform-box: fill-box; transform-origin: center; transition: opacity .2s ease, transform .3s ease; }
+.burger .ring { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: 0; transition: transform .3s ease .22s, opacity .2s ease .22s; }
+.burger .pv, .burger .pv { transition: opacity .2s ease .25s; opacity: 0; }
+.hdr.open .burger { border-color: var(--copper); color: var(--copper); }
+.hdr.open .b1 { transform: rotate(-65deg) translateY(6px); animation: snip1 .55s ease-in-out .4s 2; }
+.hdr.open .b2 { transform: rotate(65deg) translateY(-6px); animation: snip2 .55s ease-in-out .4s 2; }
+.hdr.open .mid { opacity: 0; transform: scaleX(0); }
+.hdr.open .ring { transform: scale(1); opacity: 1; }
+.hdr.open .pv { opacity: 1; }
+@keyframes snip1 { 0%, 100% { transform: rotate(-65deg) translateY(6px); } 50% { transform: rotate(-50deg) translateY(6px); } }
+@keyframes snip2 { 0%, 100% { transform: rotate(65deg) translateY(-6px); } 50% { transform: rotate(50deg) translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .burger .bl, .burger .mid, .burger .ring, .burger .pv { transition: none; }
+  .hdr.open .b1, .hdr.open .b2 { animation: none; }
+}
+
+/* scroll progress pole */
+.pole { position: fixed; top: env(safe-area-inset-top, 0px); bottom: 0; right: env(safe-area-inset-right, 0px); width: 8px; background: var(--line); z-index: 35; }
+.pole i { display: block; width: 100%; height: calc(var(--g, 0) * 100%); background: repeating-linear-gradient(135deg, var(--copper) 0 8px, var(--silver) 8px 16px); background-position: 0 var(--bp, 0px); }
+
+/* tools in the side margins, desktop only */
+.floaters { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; }
+.fl { position: absolute; color: var(--silver); }
+.fl svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fl.f-scissors { width: 90px; left: calc((100vw - 1080px) / 4 - 45px); top: 26%; }
+.fl.f-comb { width: 100px; left: calc((100vw - 1080px) / 4 - 50px); top: 62%; transform: translateY(var(--ty, 0px)) rotate(var(--rot, -12deg)); }
+.fl.f-razor { width: 130px; right: calc((100vw - 1080px) / 4 - 65px); top: 44%; color: var(--copper); }
+@media (min-width: 1340px) { .floaters { display: block; } }
+
+.sb { transform-box: view-box; transform-origin: 32px 32px; transform: rotate(calc(var(--a, 8) * 1deg)); }
+.rz-blade { transform-box: view-box; transform-origin: 30px 30px; transform: rotate(calc(var(--r, 170) * 1deg)); }
+
+/* scissors that cut a dashed line as you scroll */
+.cut { position: relative; height: 56px; margin-block: 6px; }
+.cut .base { position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--line); }
+.cut .done { position: absolute; left: 0; top: 50%; width: calc(var(--p, 1) * 100%); border-top: 3px solid var(--copper); margin-top: -1px; }
+.cut .tool { position: absolute; top: 50%; left: calc(var(--p, 1) * 100%); width: 44px; height: 44px; margin: -22px 0 0 -22px; color: var(--silver); transform: rotate(90deg); }
+.cut .tool svg { width: 100%; height: 100%; display: block; }
+
+/* views */
+.view { display: none; }
+.view.on { display: block; }
+.pop { transform: translateY(18px); transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.pop.in { transform: none; }
+@media (prefers-reduced-motion: reduce) { .pop { transform: none; transition: none; } .btn { transition: none; } }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 36px 24px; }
+.eyebrow { font-weight: 600; letter-spacing: .16em; text-transform: uppercase; font-size: .8rem; color: var(--copper); margin: 0 0 14px; }
+h1 {
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(2.8rem, 9vw, 5.6rem); line-height: .92; letter-spacing: .02em;
+  margin: 0 0 20px; text-wrap: balance;
+}
+h1 .script { display: block; font-family: var(--font-script); font-weight: 400; text-transform: none; font-size: 1.35em; letter-spacing: 0; color: var(--copper); line-height: 1; }
+.lead { max-width: 38ch; font-size: 1.2rem; color: var(--muted); margin: 0 0 26px; }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 22px; }
+.status { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; padding: 8px 14px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; font-size: .95rem; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex: none; }
+.status[data-open="true"] .dot { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+.status[data-open="false"] .dot { background: var(--bad); }
+.hero-logo { display: flex; justify-content: center; }
+.hero-logo img { width: 100%; max-width: 420px; height: auto; display: block; filter: drop-shadow(0 18px 30px rgba(0,0,0,.35)); }
+
+/* sections */
+section { padding-block: 40px; scroll-margin-top: 84px; }
+h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3rem); line-height: 1; letter-spacing: .03em; margin: 0 0 20px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.head h2 { margin: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.muted { color: var(--muted); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.fact { background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--copper); padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.fact .k { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0; }
+.fact .v { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; line-height: 1.1; text-transform: uppercase; margin: 0; letter-spacing: .02em; }
+.fact p { margin: 0; color: var(--muted); }
+.fact a.more { margin-top: auto; padding-top: 8px; font-weight: 600; text-decoration: none; color: var(--copper); }
+.fact a.more:hover { text-decoration: underline; }
+
+/* carousel */
+.arrows { display: flex; gap: 8px; }
+.arrow { width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--silver); background: transparent; color: var(--fg); font-size: 1.3rem; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.arrow:hover:not(:disabled) { border-color: var(--copper); color: var(--copper); }
+.arrow:disabled { opacity: .35; cursor: default; }
+.scroller { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px; }
+.scroller::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 min(272px, 74%); min-width: 0; margin: 0; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); }
+.slide img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block; }
+.slide figcaption { padding: 12px 16px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .08em; border-top: 3px solid var(--copper); }
+
+/* reviews + QR */
+.rev { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+.rev p.big { font-size: 1.2rem; color: var(--muted); max-width: 40ch; margin: 0; }
+.qr-card { background: #ffffff; color: #000; padding: 16px; border-radius: 6px; max-width: 260px; justify-self: center; width: 100%; border: 4px solid var(--copper); }
+.qr-card svg { display: block; width: 100%; height: auto; }
+.qr-card figcaption { text-align: center; font-weight: 600; font-size: .9rem; padding-top: 10px; color: #17181b; }
+.reviews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.reviews:empty { display: none; }
+.review { background: var(--surface); border: 1px solid var(--line); padding: 20px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.review .stars { color: var(--copper); letter-spacing: .12em; font-size: 1.1rem; }
+.review p { margin: 0; overflow-wrap: anywhere; }
+.review .who { color: var(--muted); font-size: .9rem; margin-top: auto; }
+
+/* panels: gray surfaces against the black page */
+.panel { background: var(--panel); border-radius: 18px; padding: 28px; }
+
+/* location */
+.pill { display: inline-block; font-weight: 700; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--copper); background: color-mix(in srgb, var(--copper) 18%, transparent); padding: 7px 14px; border-radius: 999px; margin-bottom: 16px; }
+.loc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
+.loc h2 { font-size: clamp(2.6rem, 7vw, 4.4rem); margin-bottom: 18px; }
+.loc .lead2 { color: var(--muted); font-size: 1.15rem; max-width: 36ch; margin: 0 0 22px; }
+.addr-card { background: var(--surface); border-left: 5px solid var(--copper); border-radius: 14px; padding: 18px 22px; margin-bottom: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.addr-card strong { display: block; font-size: 1.15rem; margin-bottom: 4px; }
+.addr-card p { margin: 0; }
+.mapbox { position: relative; border-radius: 26px; overflow: hidden; border: 3px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.4); background: var(--map-land); min-width: 0; }
+.mapsvg { position: relative; }
+.mapsvg svg { display: block; width: 100%; height: auto; }
+.mp-land { fill: var(--map-land); }
+.mp-blk { fill: var(--map-block); }
+.mp-rd { stroke: var(--map-road); fill: none; stroke-linecap: round; }
+.mp-main { stroke: var(--map-road); fill: none; stroke-linecap: round; }
+.mp-lbl { fill: var(--muted); font-family: var(--font-body); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+.mp-name { fill: var(--copper); font-family: var(--font-body); font-weight: 700; font-size: 17px; letter-spacing: .04em; paint-order: stroke; stroke: var(--map-land); stroke-width: 5px; stroke-linejoin: round; }
+.mp-pin { fill: var(--copper); }
+.mp-pin-in { fill: var(--on-copper); }
+.mp-ring { fill: none; stroke: var(--copper); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite; }
+@keyframes ping { from { transform: scale(.4); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mp-ring { animation: none; opacity: .5; } }
+.maptag { position: absolute; left: 12px; bottom: 10px; font-size: .72rem; color: var(--muted); background: color-mix(in srgb, var(--map-land) 88%, transparent); padding: 2px 8px; border-radius: 4px; }
+.mapov { position: absolute; top: 14px; left: 14px; max-width: 280px; background: #ffffff; color: #17181b; border-radius: 8px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.mapov .t { font-weight: 600; font-size: .95rem; margin: 0; }
+.mapov .a { font-size: .78rem; color: #596069; margin: 4px 0 10px; line-height: 1.4; }
+.mapov .acts { display: flex; align-items: center; gap: 8px; }
+.mapov .go { display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 6px; background: var(--copper); color: var(--on-copper); font-weight: 600; font-size: .85rem; text-decoration: none; }
+.mapov .dir { width: 34px; height: 34px; border-radius: 50%; background: #eceef1; color: #8a4a1b; display: grid; place-items: center; text-decoration: none; font-size: 1.05rem; }
+
+/* page headers for horarios + servicos */
+.ph { padding-block: 40px 8px; }
+.ph h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); margin-bottom: 14px; }
+
+.hrs { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); }
+.hrs li { display: grid; grid-template-columns: 110px minmax(0, 1fr) 130px; gap: 18px; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hrs li:last-child { border-bottom: 0; }
+.hrs .d { font-weight: 600; }
+.hrs .t { text-align: right; }
+.hrs .trk { height: 12px; background: var(--line); border-radius: 6px; position: relative; overflow: hidden; }
+.hrs .fill { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--copper) 0 8px, color-mix(in srgb, var(--copper) 55%, var(--silver)) 8px 16px); border-radius: 6px; }
+.hrs li.today { background: color-mix(in srgb, var(--copper) 16%, var(--surface)); }
+.hrs li.closed .t { color: var(--muted); }
+.scale { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; padding: 0 20px 0 148px; margin: 8px 0 0; }
+
+.prices { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); }
+.prices li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-bottom: 1px solid var(--line); }
+.prices li:last-child { border-bottom: 0; }
+.prices h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.7rem; text-transform: uppercase; letter-spacing: .03em; margin: 0; line-height: 1.1; }
+.prices p { margin: 4px 0 0; color: var(--muted); }
+.prices .pr { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; white-space: nowrap; color: var(--copper); text-transform: uppercase; }
+.prices .pr.ask { font-size: 1.1rem; letter-spacing: .08em; color: var(--muted); }
+.priceNote { margin: 20px 0 0; color: var(--muted); max-width: 58ch; }
+
+footer { border-top: 1px solid var(--line); margin-top: 24px; padding-block: 28px 44px; color: var(--muted); font-size: .9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+footer a { text-decoration: none; }
+footer a:hover { color: var(--fg); }
+
+@media (max-width: 860px) {
+  .grid3 { grid-template-columns: minmax(0, 1fr); }
+  .reviews { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .top { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
+  .top .logo img { height: 42px; }
+  .top > .btn { margin-left: auto; }
+  .burger { display: grid; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; background: var(--bg); border-bottom: 3px solid var(--copper); padding: 6px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); box-shadow: 0 18px 30px rgba(0,0,0,.45); }
+  .hdr.open .nav { display: flex; }
+  .nav a.link { font-size: 1.25rem; padding: 15px 4px; border-bottom: 1px solid var(--line); border-radius: 0; }
+  .nav a.link:last-child { border-bottom: 0; }
+  .nav a.link[aria-current="page"] { box-shadow: inset 3px 0 0 var(--copper); padding-left: 14px; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 20px 16px; gap: 24px; }
+  .hero-logo { order: -1; }
+  .hero-logo img { max-width: 280px; }
+  .grid2, .rev { grid-template-columns: minmax(0, 1fr); }
+  .loc { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .mapov { position: static; max-width: none; border-radius: 0; box-shadow: none; border-top: 3px solid var(--copper); padding: 14px 16px; }
+  .panel { padding: 20px; border-radius: 14px; }
+  section { padding-block: 32px; scroll-margin-top: 84px; }
+  .hrs li { grid-template-columns: 84px minmax(0, 1fr); row-gap: 8px; padding: 14px 16px; }
+  .hrs .t { grid-column: 2; text-align: left; }
+  .hrs .trk { grid-column: 2; }
+  .scale { display: none; }
+  .prices li { padding: 18px; }
+}
+</style>
+
+<div class="pole" aria-hidden="true"><i id="poleFill"></i></div>
+
+<div class="floaters" aria-hidden="true">
+  <div class="fl f-scissors tool" data-tool="scissors" id="flScissors"></div>
+  <div class="fl f-comb tool" data-tool="comb" id="flComb"></div>
+  <div class="fl f-razor tool" data-tool="razor" id="flRazor"></div>
+</div>
+
+<header class="hdr" id="hdr">
+  <div class="top">
+    <a class="logo" href="#inicio" aria-label="Barbearia do Vitão, início"><img src="logo.png" alt="Logo Barbearia do Vitão" width="498" height="401"></a>
+    <nav class="nav" id="nav" aria-label="Principal">
+      <a class="link" href="#inicio" data-route="inicio">Início</a>
+      <a class="link" href="#horarios" data-route="horarios">Horários</a>
+      <a class="link" href="#servicos" data-route="servicos">Serviços</a>
+      <a class="link" href="#avaliacoes" data-route="avaliacoes">Avaliações</a>
+      <a class="link" href="#localizacao" data-route="localizacao">Localização</a>
+    </nav>
+    <a class="btn small" href="https://sites.appbarber.com.br/barbeariadovita-2bf5" target="_blank" rel="noopener">Agendar</a>
+    <button class="burger" id="burger" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <g class="bl b1"><line x1="4" y1="6" x2="20" y2="6"/><circle class="ring" cx="1.8" cy="6" r="2.2"/></g>
+        <line class="mid" x1="4" y1="12" x2="20" y2="12"/>
+        <g class="bl b2"><line x1="4" y1="18" x2="20" y2="18"/><circle class="ring" cx="22.2" cy="18" r="2.2"/></g>
+        <circle class="pv" cx="12" cy="12" r="1.5"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+
+  <!-- INÍCIO -->
+  <div class="view on" id="v-inicio">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Jardim Santa Lúcia · Campo Limpo Paulista</p>
+        <h1>Barbearia do <span class="script">Vitão</span></h1>
+        <p class="lead">Corte masculino com hora marcada. Escolha o horário pelo agendamento online ou chame no WhatsApp.</p>
+        <div class="cta">
+          <a class="btn" href="https://sites.appbarber.com.br/barbeariadovita-2bf5" target="_blank" rel="noopener">Agendar horário</a>
+          <a class="btn ghost" href="https://wa.me/message/PMPWKFY47YWUN1" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+        </div>
+        <div class="status" id="status" data-open="" role="status"><span class="dot"></span><span id="status-text">Conferindo horário…</span></div>
+      </div>
+      <div class="hero-logo"><img src="logo.png" alt="" width="498" height="401"></div>
+    </div>
+
+    <div class="cut" aria-hidden="true"><div class="base"></div><div class="done"></div><div class="tool" data-tool="scissors"></div></div>
+
+    <section style="padding-top:8px">
+      <div class="grid3">
+        <article class="fact pop">
+          <p class="k">Onde fica</p>
+          <p class="v">Jardim Santa Lúcia</p>
+          <p>R. Maria J. Rodrigues, 102<br>Campo Limpo Paulista · SP</p>
+          <a class="more" href="#localizacao">Ver localização →</a>
+        </article>
+        <article class="fact pop">
+          <p class="k">Hoje</p>
+          <p class="v" id="todayHours">—</p>
+          <p id="todayNote">Atendimento com hora marcada.</p>
+          <a class="more" href="#horarios">Ver a semana toda →</a>
+        </article>
+        <article class="fact pop">
+          <p class="k">Serviços</p>
+          <p class="v">Corte masculino</p>
+          <p>Veja o que a barbearia oferece e pergunte os valores no WhatsApp.</p>
+          <a class="more" href="#servicos">Ver serviços →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="espaco" class="panel">
+      <div class="head">
+        <h2>Conheça o espaço</h2>
+        <div class="arrows" id="arrows">
+          <button class="arrow" type="button" id="prev" aria-label="Foto anterior">←</button>
+          <button class="arrow" type="button" id="next" aria-label="Próxima foto">→</button>
+        </div>
+      </div>
+      <div class="scroller" id="scroller" tabindex="0" role="region" aria-label="Fotos da barbearia. Use as setas do teclado para navegar.">
+        <figure class="slide">
+          <img src="fachada.jpg" alt="Fachada da Barbearia do Vitão, com a placa na parede e cadeiras de madeira na calçada" width="165" height="220">
+          <figcaption>Fachada</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="cadeira.jpg" alt="Cadeira de barbeiro preta em primeiro plano, com as bancadas de atendimento ao fundo" width="165" height="220">
+          <figcaption>Cadeira de barbeiro</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="bancadas.jpg" alt="Bancadas pretas com espelhos e produtos de barbearia organizados" width="165" height="220">
+          <figcaption>Bancadas</figcaption>
+        </figure>
+        <figure class="slide">
+          <img src="degrade.jpg" alt="Cliente de perfil com corte degradê, de capa de barbeiro" width="165" height="220">
+          <figcaption>Degradê</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="cut" aria-hidden="true"><div class="base"></div><div class="done"></div><div class="tool" data-tool="scissors"></div></div>
+
+    <section id="avaliacoes" class="panel">
+      <h2>Avaliações no Google</h2>
+      <div class="rev">
+        <div>
+          <p class="big">Já cortou com o Vitão? Sua avaliação ajuda outros clientes a encontrar a barbearia. Aponte a câmera do celular para o código ao lado ou use o botão.</p>
+          <div class="row">
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Barbearia+do+Vitao+R.+Maria+J.+Rodrigues+102+Jardim+Santa+Lucia+Campo+Limpo+Paulista" target="_blank" rel="noopener">Avaliar no Google</a>
+          </div>
+        </div>
+        <figure class="qr-card pop" style="margin:0">
+          <svg role="img" aria-label="QR code para avaliar a Barbearia do Vitão no Google" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 53 53" class="segno"><path fill="#fff" d="M0 0h53v53h-53z"/><path class="qrline" stroke="#000" d="M2 2.5h7m1 0h2m1 0h2m5 0h1m1 0h1m1 0h2m3 0h1m3 0h1m2 0h1m5 0h1m1 0h7m-49 1h1m5 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1m1 0h5m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1m5 0h1m-49 1h1m1 0h3m1 0h1m1 0h1m1 0h3m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h2m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-49 1h1m1 0h3m1 0h1m5 0h3m2 0h2m1 0h2m1 0h1m1 0h1m1 0h7m2 0h2m1 0h1m2 0h1m1 0h3m1 0h1m-49 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m2 0h2m1 0h10m1 0h1m2 0h3m4 0h1m1 0h3m1 0h1m-49 1h1m5 0h1m2 0h1m4 0h1m1 0h1m1 0h1m1 0h3m3 0h2m1 0h1m1 0h1m3 0h4m3 0h1m5 0h1m-49 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-40 1h3m1 0h1m2 0h2m4 0h1m3 0h1m1 0h2m1 0h1m7 0h1m-40 1h1m2 0h6m1 0h3m2 0h1m1 0h10m1 0h2m4 0h3m3 0h2m2 0h1m1 0h3m-48 1h2m1 0h2m1 0h2m2 0h1m1 0h2m1 0h7m2 0h4m1 0h1m1 0h13m2 0h1m-47 1h3m1 0h2m1 0h2m2 0h1m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m3 0h4m-49 1h2m1 0h2m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h1m2 0h1m1 0h2m1 0h1m3 0h1m2 0h1m1 0h1m1 0h1m-49 1h3m3 0h5m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1m2 0h2m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h2m1 0h1m-47 1h1m2 0h1m2 0h1m2 0h3m1 0h4m1 0h2m3 0h7m4 0h1m2 0h2m2 0h1m4 0h1m-46 1h3m1 0h1m2 0h2m2 0h1m1 0h1m1 0h1m4 0h2m1 0h4m3 0h2m1 0h1m1 0h2m5 0h5m-44 1h1m2 0h2m3 0h2m2 0h1m2 0h1m1 0h1m2 0h4m1 0h6m2 0h6m1 0h2m1 0h1m-49 1h1m1 0h5m3 0h1m1 0h3m2 0h1m2 0h1m2 0h2m1 0h2m2 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h6m-48 1h4m1 0h1m4 0h1m2 0h1m2 0h1m2 0h1m2 0h2m1 0h1m1 0h5m1 0h2m1 0h2m2 0h1m1 0h2m1 0h2m-47 1h3m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m10 0h1m1 0h2m1 0h4m1 0h1m1 0h1m2 0h2m1 0h4m1 0h1m-45 1h1m3 0h1m3 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h2m1 0h1m1 0h3m2 0h1m1 0h3m2 0h1m1 0h2m-48 1h4m1 0h1m2 0h1m2 0h2m1 0h2m2 0h3m1 0h2m3 0h2m3 0h2m1 0h1m1 0h1m3 0h2m3 0h1m-48 1h1m1 0h1m1 0h1m5 0h2m1 0h1m1 0h3m1 0h3m1 0h2m1 0h5m2 0h4m1 0h6m1 0h1m2 0h1m-49 1h1m1 0h12m1 0h13m1 0h1m2 0h5m3 0h5m3 0h1m-49 1h1m1 0h3m3 0h3m2 0h1m1 0h3m2 0h3m3 0h1m2 0h1m2 0h1m1 0h2m3 0h2m3 0h1m1 0h1m-46 1h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h3m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m3 0h2m2 0h2m2 0h1m1 0h1m1 0h1m2 0h1m-48 1h2m2 0h1m3 0h3m2 0h1m2 0h1m3 0h3m3 0h1m2 0h2m2 0h1m4 0h1m1 0h1m3 0h3m-47 1h9m2 0h3m1 0h1m2 0h1m1 0h1m1 0h5m1 0h6m2 0h10m1 0h2m-49 1h1m1 0h2m3 0h1m1 0h1m3 0h1m1 0h1m1 0h3m2 0h1m1 0h4m1 0h1m7 0h5m2 0h1m1 0h1m1 0h1m-49 1h2m3 0h4m1 0h3m1 0h2m2 0h1m1 0h1m3 0h1m1 0h1m3 0h3m1 0h1m1 0h5m4 0h4m-49 1h1m2 0h1m1 0h1m2 0h5m1 0h2m1 0h1m1 0h2m2 0h4m1 0h7m2 0h1m1 0h1m2 0h2m1 0h1m1 0h1m-48 1h3m2 0h2m2 0h2m4 0h3m1 0h1m4 0h1m1 0h4m1 0h4m5 0h1m1 0h3m3 0h1m-48 1h5m1 0h1m4 0h5m4 0h1m2 0h2m3 0h1m1 0h2m4 0h5m6 0h1m-49 1h1m2 0h1m2 0h1m1 0h3m1 0h1m1 0h1m4 0h2m3 0h3m5 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h2m-49 1h1m1 0h2m3 0h2m5 0h3m1 0h1m1 0h6m3 0h1m4 0h1m1 0h3m1 0h2m1 0h4m-47 1h1m1 0h5m1 0h1m1 0h3m1 0h4m1 0h4m2 0h2m1 0h4m1 0h1m3 0h1m2 0h3m2 0h1m2 0h1m-49 1h1m6 0h1m5 0h1m1 0h3m3 0h3m1 0h1m5 0h4m2 0h3m1 0h1m3 0h2m1 0h1m-46 1h2m1 0h2m2 0h1m3 0h1m1 0h4m1 0h3m1 0h2m1 0h1m1 0h1m1 0h1m1 0h4m1 0h2m1 0h1m4 0h2m-49 1h2m13 0h1m1 0h1m2 0h1m3 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h2m1 0h1m-44 1h1m3 0h7m1 0h2m4 0h2m1 0h1m2 0h1m1 0h2m2 0h1m1 0h1m3 0h3m1 0h4m1 0h1m1 0h1m-48 1h3m7 0h4m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h2m7 0h2m1 0h1m1 0h2m1 0h3m-49 1h3m3 0h1m3 0h1m2 0h1m1 0h5m1 0h6m2 0h1m2 0h1m3 0h13m-41 1h2m1 0h8m3 0h1m3 0h3m1 0h2m1 0h3m1 0h1m1 0h2m3 0h1m-45 1h7m1 0h2m2 0h1m2 0h1m1 0h1m4 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h2m3 0h1m1 0h1m1 0h1m3 0h1m-49 1h1m5 0h1m1 0h1m1 0h1m1 0h1m4 0h1m4 0h1m3 0h3m2 0h1m2 0h1m2 0h4m3 0h2m1 0h2m-49 1h1m1 0h3m1 0h1m1 0h2m3 0h6m3 0h5m1 0h2m3 0h1m1 0h2m1 0h1m1 0h5m1 0h1m1 0h1m-49 1h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h2m3 0h1m1 0h4m2 0h3m2 0h1m3 0h2m4 0h1m-49 1h1m1 0h3m1 0h1m3 0h3m3 0h1m1 0h5m1 0h1m2 0h1m2 0h2m1 0h2m1 0h1m4 0h1m1 0h2m1 0h2m-48 1h1m5 0h1m2 0h2m2 0h1m1 0h1m1 0h1m3 0h2m1 0h7m3 0h2m1 0h1m2 0h1m1 0h1m2 0h4m-49 1h7m1 0h1m4 0h2m4 0h1m2 0h1m1 0h5m1 0h5m1 0h1m1 0h4m1 0h4m1 0h1"/></svg>
+          <figcaption>Escaneie para avaliar</figcaption>
+        </figure>
+      </div>
+      <div class="reviews" id="reviews"></div>
+    </section>
+
+    <div class="cut" aria-hidden="true"><div class="base"></div><div class="done"></div><div class="tool" data-tool="scissors"></div></div>
+
+    <section id="localizacao">
+      <div class="loc">
+        <div>
+          <span class="pill">Nossa unidade</span>
+          <h2>Onde estamos</h2>
+          <p class="lead2">Venha conhecer a Barbearia do Vitão no Jardim Santa Lúcia e deixe o visual em dia.</p>
+          <div class="addr-card">
+            <strong>Barbearia do Vitão (Santa Lúcia)</strong>
+            <p id="addr">R. Maria J. Rodrigues, 102<br>Jardim Santa Lúcia, Campo Limpo Paulista · SP<br>CEP 13236-200</p>
+          </div>
+          <div class="row" style="margin-top:0">
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Barbearia+do+Vitao+R.+Maria+J.+Rodrigues+102+Jardim+Santa+Lucia+Campo+Limpo+Paulista" target="_blank" rel="noopener">Abrir no Maps</a>
+            <a class="btn ghost" href="https://www.google.com/maps/dir/?api=1&destination=Barbearia+do+Vitao+R.+Maria+J.+Rodrigues+102+Jardim+Santa+Lucia+Campo+Limpo+Paulista" target="_blank" rel="noopener">Traçar rota</a>
+            <button class="btn ghost" type="button" id="copy-addr">Copiar endereço</button>
+          </div>
+        </div>
+        <div class="mapbox pop">
+          <div class="mapsvg">
+            <svg viewBox="0 0 680 520" role="img" aria-label="Mapa ilustrativo com a posição da barbearia na Rua Maria J. Rodrigues, Jardim Santa Lúcia">
+              <rect class="mp-land" width="680" height="520"/>
+              <rect class="mp-blk" x="10" y="20" width="110" height="80" rx="8"/>
+              <rect class="mp-blk" x="150" y="30" width="120" height="70" rx="8"/>
+              <rect class="mp-blk" x="320" y="14" width="150" height="86" rx="8"/>
+              <rect class="mp-blk" x="520" y="30" width="150" height="70" rx="8"/>
+              <rect class="mp-blk" x="20" y="150" width="100" height="100" rx="8"/>
+              <rect class="mp-blk" x="160" y="140" width="130" height="110" rx="8"/>
+              <rect class="mp-blk" x="340" y="130" width="130" height="100" rx="8"/>
+              <rect class="mp-blk" x="520" y="140" width="140" height="90" rx="8"/>
+              <rect class="mp-blk" x="10" y="330" width="120" height="90" rx="8"/>
+              <rect class="mp-blk" x="170" y="340" width="120" height="80" rx="8"/>
+              <rect class="mp-blk" x="340" y="330" width="130" height="100" rx="8"/>
+              <rect class="mp-blk" x="520" y="320" width="150" height="110" rx="8"/>
+              <rect class="mp-blk" x="30" y="470" width="150" height="40" rx="8"/>
+              <rect class="mp-blk" x="260" y="470" width="180" height="40" rx="8"/>
+              <rect class="mp-blk" x="500" y="470" width="160" height="40" rx="8"/>
+              <path class="mp-rd" stroke-width="12" d="M135 -10 L150 540M305 -10 L325 540M495 -10 L505 540"/>
+              <path class="mp-rd" stroke-width="12" d="M-10 118 L690 110M-10 445 L690 450"/>
+              <path class="mp-rd" stroke-width="9" d="M540 -10 L690 250"/>
+              <path id="mainst" class="mp-main" stroke-width="22" d="M-20 290 L700 262"/>
+              <text class="mp-lbl"><textPath href="#mainst" startOffset="4%">R. Maria J. Rodrigues</textPath></text>
+              <g transform="translate(400 272)">
+                <circle class="mp-ring" r="16"/>
+                <path class="mp-pin" d="M0 -46c-17 0-30 13-30 29 0 22 30 50 30 50s30-28 30-50c0-16-13-29-30-29z"/>
+                <circle class="mp-pin-in" cy="-17" r="9"/>
+              </g>
+              <text class="mp-name" x="440" y="236">BARBEARIA DO VITÃO</text>
+            </svg>
+            <span class="maptag">Mapa ilustrativo</span>
+          </div>
+          <div class="mapov">
+            <p class="t">Barbearia do Vitão (Santa Lúcia)</p>
+            <p class="a">R. Maria J. Rodrigues, 102 - Jardim Santa Lúcia, Campo Limpo Paulista - SP, 13236-200, Brasil</p>
+            <div class="acts">
+              <a class="go" href="https://www.google.com/maps/search/?api=1&query=Barbearia+do+Vitao+R.+Maria+J.+Rodrigues+102+Jardim+Santa+Lucia+Campo+Limpo+Paulista" target="_blank" rel="noopener">Abrir no Maps</a>
+              <a class="dir" href="https://www.google.com/maps/dir/?api=1&destination=Barbearia+do+Vitao+R.+Maria+J.+Rodrigues+102+Jardim+Santa+Lucia+Campo+Limpo+Paulista" target="_blank" rel="noopener" aria-label="Traçar rota no Google Maps">➜</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- HORÁRIOS -->
+  <div class="view" id="v-horarios">
+    <div class="ph">
+      <p class="eyebrow">Atendimento</p>
+      <h1>Horários</h1>
+      <div class="status" id="status2" data-open="" role="status"><span class="dot"></span><span id="status-text2">Conferindo horário…</span></div>
+    </div>
+    <div class="cut" aria-hidden="true"><div class="base"></div><div class="done"></div><div class="tool" data-tool="scissors"></div></div>
+    <section style="padding-top:8px">
+      <ul class="hrs pop" id="hrs"></ul>
+      <p class="scale" aria-hidden="true"><span>7h</span><span>10h</span><span>13h</span><span>16h</span><span>19h</span><span>21h</span></p>
+      <p class="priceNote">Quer garantir o seu horário? Agende online ou chame no WhatsApp. Em feriados, confirme o atendimento por lá.</p>
+      <div class="row">
+        <a class="btn" href="https://sites.appbarber.com.br/barbeariadovita-2bf5" target="_blank" rel="noopener">Agendar horário</a>
+        <a class="btn ghost" href="https://wa.me/message/PMPWKFY47YWUN1" target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- SERVIÇOS -->
+  <div class="view" id="v-servicos">
+    <div class="ph">
+      <p class="eyebrow">O que oferecemos</p>
+      <h1>Serviços</h1>
+      <p class="lead" style="margin-bottom:0">Confira o que a barbearia oferece.</p>
+    </div>
+    <div class="cut" aria-hidden="true"><div class="base"></div><div class="done"></div><div class="tool" data-tool="scissors"></div></div>
+    <section style="padding-top:8px">
+      <ul class="prices pop" id="prices"></ul>
+      <p class="priceNote">Para saber o valor atualizado e conhecer outros serviços, pergunte no WhatsApp ou escolha o serviço no agendamento online.</p>
+      <div class="row">
+        <a class="btn" href="https://sites.appbarber.com.br/barbeariadovita-2bf5" target="_blank" rel="noopener">Agendar horário</a>
+        <a class="btn ghost" href="https://wa.me/message/PMPWKFY47YWUN1" target="_blank" rel="noopener">Perguntar no WhatsApp</a>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <span>© Barbearia do Vitão · Barbearia CLP LTDA · CNPJ 43.592.550/0001-50</span>
+    <nav aria-label="Rodapé">
+      <a href="#inicio">Início</a>
+      <a href="#horarios">Horários</a>
+      <a href="#servicos">Serviços</a>
+      <a href="https://instagram.com/barbearia_do_vitaooo" target="_blank" rel="noopener">Instagram</a>
+    </nav>
+  </footer>
+</main>
+
+<script>
+(function () {
+  /* ---------- Content you can edit ---------- */
+  // Prices: set "preco" to a text like "R$ 40" to show a value. null shows "Consulte".
+  var PRECOS = [
+    { nome: "Corte masculino", desc: "Corte de cabelo masculino na cadeira do Vitão.", preco: null }
+  ];
+  // Google reviews: add objects like { nome: "Nome", estrelas: 5, texto: "Texto da avaliação", quando: "há 2 meses" }
+  var AVALIACOES = [];
+
+  /* ---------- Tool drawings ---------- */
+  var BLADE = '<path d="M32 32 L40 6"/><path d="M32 32 L25 46"/><circle cx="21" cy="53" r="8"/>';
+  var TOOLS = {
+    scissors: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sb">' + BLADE + '</g><g transform="translate(64 0) scale(-1 1)"><g class="sb">' + BLADE + '</g></g><circle cx="32" cy="32" r="2.5" fill="currentColor"/></svg>',
+    razor: '<svg viewBox="-60 0 180 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 24 L-50 22 Q-56 22 -56 28 V32 Q-56 38 -50 38 L30 36 Z"/><g class="rz-blade"><path d="M30 27 H104 Q112 27 112 31 Q112 33 104 33 H30 Z" fill="currentColor" fill-opacity=".25"/></g><circle cx="30" cy="30" r="4" fill="currentColor"/></svg>',
+    comb: '<svg viewBox="0 0 120 44" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="116" height="14" rx="6"/><path d="M12 16V40M24 16V40M36 16V40M48 16V40M60 16V40M72 16V40M84 16V40M96 16V40M108 16V40"/></svg>'
+  };
+  var toolEls = document.querySelectorAll("[data-tool]");
+  for (var i = 0; i < toolEls.length; i++) toolEls[i].innerHTML = TOOLS[toolEls[i].getAttribute("data-tool")];
+
+  /* ---------- Opening hours ---------- */
+  // Weekday (0 = Sunday) -> [open, close] in minutes since midnight.
+  var H = { 0: null, 1: [540, 1080], 2: [540, 1200], 3: [540, 1200], 4: [540, 1200], 5: [540, 1200], 6: [480, 1080] };
+  var NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+  var DAYS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+
+  function nowSP() {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    var map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+    return { d: map[o.weekday], m: (parseInt(o.hour, 10) % 24) * 60 + parseInt(o.minute, 10) };
+  }
+  function fmt(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    return h + "h" + (m ? String(m).padStart(2, "0") : "");
+  }
+  function nextOpen(d, m) {
+    for (var i = 0; i < 8; i++) {
+      var day = (d + i) % 7, h = H[day];
+      if (!h) continue;
+      if (i === 0 && m >= h[0]) continue;
+      var when = i === 0 ? "hoje" : i === 1 ? "amanhã" : DAYS[day];
+      return "abre " + when + " às " + fmt(h[0]);
+    }
+    return "";
+  }
+
+  // Build the weekly list once.
+  var hrs = document.getElementById("hrs");
+  var order = [1, 2, 3, 4, 5, 6, 0], MIN = 420, MAX = 1260;
+  order.forEach(function (d) {
+    var li = document.createElement("li");
+    li.setAttribute("data-d", d);
+    var h = H[d];
+    if (!h) li.className = "closed";
+    var name = document.createElement("span"); name.className = "d"; name.textContent = NAMES[d];
+    var trk = document.createElement("span"); trk.className = "trk"; trk.setAttribute("aria-hidden", "true");
+    if (h) {
+      var f = document.createElement("span"); f.className = "fill";
+      f.style.left = ((h[0] - MIN) / (MAX - MIN) * 100) + "%";
+      f.style.width = ((h[1] - h[0]) / (MAX - MIN) * 100) + "%";
+      trk.appendChild(f);
+    }
+    var t = document.createElement("span"); t.className = "t"; t.textContent = h ? fmt(h[0]) + " às " + fmt(h[1]) : "Fechado";
+    li.appendChild(name); li.appendChild(trk); li.appendChild(t);
+    hrs.appendChild(li);
+  });
+
+  function updateHours() {
+    var t = nowSP(), h = H[t.d];
+    var open = h && t.m >= h[0] && t.m < h[1];
+    var msg = open ? "Aberto agora · fecha às " + fmt(h[1]) : "Fechado agora · " + nextOpen(t.d, t.m);
+    ["", "2"].forEach(function (s) {
+      var el = document.getElementById("status" + s), tx = document.getElementById("status-text" + s);
+      if (el && tx) { el.setAttribute("data-open", open ? "true" : "false"); tx.textContent = msg; }
+    });
+    var th = document.getElementById("todayHours"), tn = document.getElementById("todayNote");
+    th.textContent = h ? fmt(h[0]) + " às " + fmt(h[1]) : "Fechado hoje";
+    tn.textContent = h ? "Atendimento com hora marcada." : "Volte na segunda ou agende pelo site.";
+    var lis = hrs.children;
+    for (var i = 0; i < lis.length; i++) lis[i].classList.toggle("today", parseInt(lis[i].getAttribute("data-d"), 10) === t.d);
+  }
+  updateHours();
+  setInterval(updateHours, 60000);
+
+  /* ---------- Prices and reviews ---------- */
+  var pr = document.getElementById("prices");
+  PRECOS.forEach(function (p) {
+    var li = document.createElement("li");
+    var left = document.createElement("div");
+    var h3 = document.createElement("h3"); h3.textContent = p.nome;
+    left.appendChild(h3);
+    if (p.desc) { var d = document.createElement("p"); d.textContent = p.desc; left.appendChild(d); }
+    var right = document.createElement("span");
+    right.className = "pr" + (p.preco ? "" : " ask");
+    right.textContent = p.preco || "Consulte";
+    li.appendChild(left); li.appendChild(right);
+    pr.appendChild(li);
+  });
+
+  var rv = document.getElementById("reviews");
+  AVALIACOES.forEach(function (a) {
+    var c = document.createElement("article"); c.className = "review pop";
+    var s = document.createElement("div"); s.className = "stars";
+    s.setAttribute("aria-label", a.estrelas + " de 5 estrelas");
+    s.textContent = "★★★★★".slice(0, a.estrelas) + "☆☆☆☆☆".slice(0, 5 - a.estrelas);
+    var p = document.createElement("p"); p.textContent = a.texto;
+    var w = document.createElement("div"); w.className = "who"; w.textContent = a.nome + (a.quando ? " · " + a.quando : "");
+    c.appendChild(s); c.appendChild(p); c.appendChild(w);
+    rv.appendChild(c);
+  });
+
+  /* ---------- Mobile menu ---------- */
+  var hdr = document.getElementById("hdr"), burger = document.getElementById("burger");
+  function setMenu(open) {
+    hdr.classList.toggle("open", open);
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    burger.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+  }
+  burger.addEventListener("click", function () { setMenu(!hdr.classList.contains("open")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && hdr.classList.contains("open")) { setMenu(false); burger.focus(); } });
+  document.addEventListener("click", function (e) { if (hdr.classList.contains("open") && !hdr.contains(e.target)) setMenu(false); });
+  window.addEventListener("resize", function () { if (window.innerWidth > 760) setMenu(false); });
+
+  /* ---------- Routing by hash ---------- */
+  var VIEWS = { inicio: "v-inicio", horarios: "v-horarios", servicos: "v-servicos" };
+  var ANCHORS = { espaco: 1, avaliacoes: 1, localizacao: 1 };
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = null;
+  var navLinks = document.querySelectorAll(".nav a.link");
+
+  function route() {
+    var h = (location.hash || "").replace("#", "");
+    var view = "inicio", anchor = null;
+    if (VIEWS[h]) view = h; else if (ANCHORS[h]) anchor = h;
+    setMenu(false);
+    var changed = view !== current;
+    if (changed) {
+      Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).classList.toggle("on", k === view); });
+      current = view;
+    }
+    var key = anchor || view;
+    for (var i = 0; i < navLinks.length; i++) {
+      if (navLinks[i].getAttribute("data-route") === key) navLinks[i].setAttribute("aria-current", "page");
+      else navLinks[i].removeAttribute("aria-current");
+    }
+    syncCarousel();
+    watchPops();
+    if (anchor) {
+      var el = document.getElementById(anchor);
+      requestAnimationFrame(function () { el.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+    } else {
+      window.scrollTo(0, 0);
+    }
+    requestFrame();
+  }
+  window.addEventListener("hashchange", route);
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.hash === location.hash) route();
+  });
+
+  /* ---------- Carousel ---------- */
+  var sc = document.getElementById("scroller"), prev = document.getElementById("prev"), next = document.getElementById("next"), arrows = document.getElementById("arrows");
+  function step() {
+    var s = sc.querySelector(".slide");
+    return s ? s.getBoundingClientRect().width + 16 : 280;
+  }
+  function go(dir) { sc.scrollTo({ left: sc.scrollLeft + dir * step(), behavior: reduce ? "auto" : "smooth" }); }
+  function syncCarousel() {
+    var overflow = sc.scrollWidth - sc.clientWidth > 4;
+    arrows.hidden = !overflow;
+    prev.disabled = sc.scrollLeft <= 2;
+    next.disabled = sc.scrollLeft + sc.clientWidth >= sc.scrollWidth - 2;
+  }
+  prev.addEventListener("click", function () { go(-1); });
+  next.addEventListener("click", function () { go(1); });
+  sc.addEventListener("scroll", syncCarousel, { passive: true });
+  window.addEventListener("resize", syncCarousel);
+  sc.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+  });
+
+  /* ---------- Cards rise into place ---------- */
+  var io = null;
+  function watchPops() {
+    var pops = document.querySelectorAll(".pop:not(.in)");
+    if (!("IntersectionObserver" in window)) { for (var i = 0; i < pops.length; i++) pops[i].classList.add("in"); return; }
+    if (!io) io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
+    }, { threshold: 0.12 });
+    for (var j = 0; j < pops.length; j++) io.observe(pops[j]);
+  }
+
+  /* ---------- Scroll effects ---------- */
+  var poleFill = document.getElementById("poleFill");
+  var flScissors = document.getElementById("flScissors"), flComb = document.getElementById("flComb"), flRazor = document.getElementById("flRazor");
+  var ticking = false;
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function requestFrame() { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }
+  function frame() {
+    ticking = false;
+    var vh = window.innerHeight, y = window.pageYOffset;
+    var max = Math.max(1, document.documentElement.scrollHeight - vh);
+    var g = clamp(y / max, 0, 1);
+    poleFill.style.setProperty("--g", g);
+    if (!reduce) poleFill.style.setProperty("--bp", (-y * 0.5) + "px");
+
+    var cuts = document.querySelectorAll(".view.on .cut");
+    for (var i = 0; i < cuts.length; i++) {
+      var p = 1;
+      if (!reduce) { var r = cuts[i].getBoundingClientRect(); p = clamp((vh * 0.92 - r.top) / (vh * 0.62), 0, 1); }
+      cuts[i].style.setProperty("--p", p);
+      cuts[i].style.setProperty("--a", reduce ? 10 : 3 + 17 * (0.5 + 0.5 * Math.sin(p * 46)));
+    }
+    if (flScissors) {
+      flScissors.style.setProperty("--a", reduce ? 10 : 3 + 17 * (0.5 + 0.5 * Math.sin(y / 55)));
+      flComb.style.setProperty("--ty", reduce ? "0px" : (Math.sin(y / 240) * 22) + "px");
+      flComb.style.setProperty("--rot", reduce ? "-12deg" : (-12 + Math.sin(y / 300) * 8) + "deg");
+      flRazor.style.setProperty("--r", reduce ? 0 : 170 * (1 - clamp(g * 3.5, 0, 1)));
+    }
+  }
+  window.addEventListener("scroll", requestFrame, { passive: true });
+  window.addEventListener("resize", requestFrame);
+
+  /* ---------- Copy address ---------- */
+  var btn = document.getElementById("copy-addr");
+  var text = "R. Maria J. Rodrigues, 102, Jardim Santa Lúcia, Campo Limpo Paulista - SP, 13236-200";
+  btn.addEventListener("click", function () {
+    var done = function () { btn.textContent = "Endereço copiado"; setTimeout(function () { btn.textContent = "Copiar endereço"; }, 2000); };
+    try { navigator.clipboard.writeText(text).then(done, select); } catch (e) { select(); }
+    function select() {
+      var r = document.createRange();
+      r.selectNodeContents(document.getElementById("addr"));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+  });
+
+  route();
+  requestFrame();
+})();
+</script>
+
+</body></html>
